@@ -1,0 +1,84 @@
+name: PoseIntel delivery
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy reviewed main to the dedicated Compose runner
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install CPU dependencies and lint
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0 torchvision==0.21.0
+          python -m pip install -r "Posture Detection/requirements-dev.txt" ruff
+          ruff check --select E9,F63,F7,F82 deploy "Posture Detection/src" "Posture Detection/service.py" "Posture Detection/worker.py"
+          node --check dashboard/next.config.mjs
+          node --check backend/test/phase9.js
+      - name: NestJS, Prisma, PostgreSQL, Redis, Jest and Pytest
+        working-directory: backend
+        run: |
+          npm ci
+          npm run build
+          node test/phase9.js --test-only
+      - name: Dashboard type checks and Chrome fixtures
+        working-directory: dashboard
+        run: |
+          npm ci
+          npm run build
+          npx playwright install --with-deps chrome
+          npm test
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepare live Chrome test
+        working-directory: dashboard
+        run: |
+          npm ci
+          npx playwright install --with-deps chrome
+      - name: Build and verify real video through the proxy
+        run: |
+          python3 deploy/demo.py build
+          python3 deploy/demo.py up
+          node dashboard/demo-check.cjs
+      - if: always()
+        run: python3 deploy/demo.py down
+  deploy:
+    needs: [integration, compose]
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
+    environment: production
+    concurrency: poseintel-production
+    runs-on: [self-hosted, linux, poseintel-production]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          persist-credentials: false
+      - name: Install reviewed revision
+        run: bash deploy/release.sh "$GITHUB_SHA"

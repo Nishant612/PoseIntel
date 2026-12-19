@@ -1,0 +1,104 @@
+@import "tailwindcss";
+body {
+  background: #f3f6fa;
+  color: #162644;
+  font: 15px/1.5 system-ui;
+}
+button,
+select,
+input {
+  padding: 10px 15px;
+  border-radius: 9px;
+  border: 1px solid #d6deeb;
+  background: white;
+  max-width: 100%;
+}
+button,
+select {
+  cursor: pointer;
+}
+button:hover {
+  filter: brightness(0.94);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.primary {
+  background: #255ace;
+  color: white;
+  border-color: transparent;
+}
+nav {
+  background: #112340;
+  color: #cbd7ef;
+  padding: 22px;
+}
+nav button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  white-space: nowrap;
+}
+nav button:hover,
+nav button[aria-current="true"] {
+  background: #294572;
+  color: white;
+}
+section,
+form {
+  background: white;
+  border: 1px solid #dee5ee;
+  border-radius: 16px;
+  padding: clamp(16px, 2vw, 28px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+h1 {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+h2 {
+  font-weight: 650;
+  font-size: 18px;
+  margin-bottom: 16px;
+}
+small,
+th {
+  color: #586b85;
+  font-size: 13px;
+}
+table {
+  width: 100%;
+  text-align: left;
+  white-space: nowrap;
+}
+th,
+td {
+  padding: 13px 12px;
+  border-bottom: 1px solid #edf1f7;
+}
+th {
+  background: #f6f8fc;
+  text-transform: capitalize;
+}
+form {
+  display: grid;
+  gap: 16px;
+  width: min(420px, 100%);
+}
+input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+video {
+  width: 100%;
+  max-height: 420px;
+  background: #112340;
+  border-radius: 12px;
+}

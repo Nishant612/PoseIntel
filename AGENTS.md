@@ -1,0 +1,1 @@
+Read docs/PROGRESS.md and the relevant architecture section before each phase. Work one phase at a time. Keep checkpoints, training data and existing entry points intact. Run python -B -m pytest from Posture Detection. Record measured results, failures and acceptance gaps in docs and a phase report. Never infer mental state from posture. Keep frames local and secrets out of Git.

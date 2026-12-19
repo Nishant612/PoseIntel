@@ -1,0 +1,71 @@
+services:
+  postgres:
+    mem_limit: 768m
+    cpus: 1.5
+    pids_limit: 160
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pose
+      POSTGRES_DB: pose
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:${PG_PORT:-55432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pose -d pose"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 64
+    image: redis:7.4-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD}
+    command: ["sh", "-c", "exec redis-server --maxmemory 256mb --maxmemory-policy noeviction --appendonly yes --appendfsync everysec --requirepass \"$$REDIS_PASSWORD\""]
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-56379}:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep PONG"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  worker:
+    cpus: 2
+    mem_limit: 3g
+    pids_limit: 256
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    profiles: ["pool"]
+    build:
+      context: "./Posture Detection"
+      dockerfile: Dockerfile.worker
+    image: poseintel-worker:phase8
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      POSEINTEL_ORG_ID: ${POSEINTEL_ORG_ID:-}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
+      POSEINTEL_SOURCES: /app/sources.json
+      HOME: /tmp
+      POSEINTEL_RTSP_HOSTS: ${POSEINTEL_RTSP_HOSTS:-}
+      YOLO_CONFIG_DIR: /tmp
+      WORKER_OUTBOX_DIR: /tmp/poseintel
+      WORKER_CAPACITY: ${WORKER_CAPACITY:-2}
+      EVENT_STREAM: ${EVENT_STREAM:-poseintel:v1}
+    volumes:
+      - "${WORKER_SOURCES:-./Posture Detection/cameras.example.json}:/app/sources.json:ro"
+      - "${WORKER_VIDEO_DIR:-./Posture Detection/data/raw_videos}:/app/data/raw_videos:ro"
+    stop_grace_period: 20s
+volumes:
+  pgdata: {}
+  redisdata: {}
+

@@ -1,0 +1,16 @@
+{
+  "weights_only": {
+    "recoveryMs": 17192,
+    "firstFence": 9,
+    "nextFence": 10,
+    "oldOwnerEventsAfterTakeover": 0
+  },
+  "warmed": {
+    "recoveryMs": 8735,
+    "pauseCommandMs": 297,
+    "takeoverMs": 6484,
+    "firstFence": 11,
+    "nextFence": 12,
+    "oldOwnerEventsAfterTakeover": 0
+  }
+}

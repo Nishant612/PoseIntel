@@ -1,0 +1,4 @@
+{
+  "north": {"kind": "FILE", "target": "data/raw_videos/classroom_video.mp4", "stride": 8, "capacity": 1},
+  "south": {"kind": "FILE", "target": "data/raw_videos/classroom_video.mp4", "stride": 8, "capacity": 1}
+}

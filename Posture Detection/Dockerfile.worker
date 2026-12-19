@@ -1,0 +1,25 @@
+ARG POSE_RUNTIME=runtime
+FROM python:3.12-slim AS runtime
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 YOLO_CONFIG_DIR=/tmp/ultralytics OMP_NUM_THREADS=2
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 libgomp1 && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.6.0 torchvision==0.21.0
+RUN pip install --no-cache-dir "ultralytics==8.4.153" "redis>=5.2,<7" "pydantic>=2,<3" "opencv-python<5"
+FROM ${POSE_RUNTIME} AS worker
+COPY requirements-observability.txt ./
+RUN pip install --no-cache-dir -r requirements-observability.txt
+COPY config.py worker.py ./
+COPY src ./src
+COPY yolov8n-pose.pt ./
+COPY models/posture_classifier.pth ./models/
+USER 65534
+CMD ["python","-B","worker.py"]
+
+FROM worker AS inference
+USER root
+RUN pip install --no-cache-dir "fastapi>=0.109.2,<1" "uvicorn>=0.27,<1"
+COPY service.py ./
+USER 65534
+CMD ["python","-B","-m","uvicorn","service:app","--host","0.0.0.0","--port","8000"]
+
+FROM worker AS default

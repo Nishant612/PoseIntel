@@ -1,0 +1,12 @@
+**
+!src/
+!src/*.py
+!config.py
+!worker.py
+!requirements-observability.txt
+!yolov8n-pose.pt
+!models/
+!models/posture_classifier.pth
+**/__pycache__
+**/*.pyc
+!service.py

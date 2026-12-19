@@ -1,0 +1,9 @@
+apiVersion: 1
+providers:
+  - name: PoseIntel
+    folder: PoseIntel
+    type: file
+    updateIntervalSeconds: 15
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/poseintel

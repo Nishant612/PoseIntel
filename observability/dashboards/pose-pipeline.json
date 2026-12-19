@@ -1,0 +1,689 @@
+{
+  "uid": "pose-pipeline",
+  "title": "PoseIntel \u00b7 Video and delivery",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "tags": [
+    "poseintel"
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Capture to prediction \u00b7 p95",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "pose-prom",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "pose-prom",
+            "type": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le,job) (rate(pose_frame_seconds_bucket[2m])))",
+          "legendFormat": "{{job}}",
+          "refId": "A",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "Processed frames",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "pose-prom",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "pose-prom",
+            "type": "prometheus"
+          },
+          "expr": "sum by (job) (rate(pose_frame_seconds_count[2m]))",
+          "legendFormat": "{{job}}",
+          "refId": "A",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "fps",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Queues",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "pose-prom",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "pose-prom",
+            "type": "prometheus"
+          },
+          "expr": "sum by(job) (pose_queue_depth)",
+          "legendFormat": "{{job}} frames",
+          "refId": "A",
+          "range": true
+        },
+        {
+          "datasource": {
+            "uid": "pose-prom",
+            "type": "prometheus"
+          },
+          "expr": "sum by(job) (pose_outbox_pending)",
+          "legendFormat": "{{job}} outbox",
+          "refId": "B",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Dropped frames per second",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "pose-prom",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "pose-prom",
+            "type": "prometheus"
+          },
+          "expr": "sum by (job,reason) (rate(pose_frame_drops_total[2m]))",
+          "legendFormat": "{{job}} \u00b7 {{reason}}",
+          "refId": "A",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Redis stream backlog",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "pose-prom",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "pose-prom",
+            "type": "prometheus"
+          },
+          "expr": "max by(group) (pose_stream_lag)",
+          "legendFormat": "{{group}} unread",
+          "refId": "A",
+          "range": true
+        },
+        {
+          "datasource": {
+            "uid": "pose-prom",
+            "type": "prometheus"
+          },
+          "expr": "max by(group) (pose_stream_pending)",
+          "legendFormat": "{{group}} pending",
+          "refId": "B",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Retries per second",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "pose-prom",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "pose-prom",
+            "type": "prometheus"
+          },
+          "expr": "sum by (component) (rate(pose_retries_total[2m]))",
+          "legendFormat": "{{component}}",
+          "refId": "A",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Workers and active assignments",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "pose-prom",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "pose-prom",
+            "type": "prometheus"
+          },
+          "expr": "pose_workers",
+          "legendFormat": "Healthy workers",
+          "refId": "A",
+          "range": true
+        },
+        {
+          "datasource": {
+            "uid": "pose-prom",
+            "type": "prometheus"
+          },
+          "expr": "sum(pose_worker_active)",
+          "legendFormat": "Active assignments",
+          "refId": "B",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "title": "Last healthy observation to reassignment \u00b7 mean",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "pose-prom",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "pose-prom",
+            "type": "prometheus"
+          },
+          "expr": "sum(increase(pose_worker_reassignment_seconds_sum[5m])) / sum(increase(pose_worker_reassignment_seconds_count[5m]))",
+          "legendFormat": "5 minute mean",
+          "refId": "A",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "title": "Projection latency \u00b7 p95",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "pose-prom",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "pose-prom",
+            "type": "prometheus"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le,group) (rate(pose_projection_seconds_bucket[2m])))",
+          "legendFormat": "{{group}}",
+          "refId": "A",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "title": "Quarantine and fencing",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "pose-prom",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 32,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "pose-prom",
+            "type": "prometheus"
+          },
+          "expr": "max(pose_dead_letters)",
+          "legendFormat": "Dead letters",
+          "refId": "A",
+          "range": true
+        },
+        {
+          "datasource": {
+            "uid": "pose-prom",
+            "type": "prometheus"
+          },
+          "expr": "sum(increase(pose_worker_fenced_total[5m]))",
+          "legendFormat": "Fenced in 5 min",
+          "refId": "B",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 11,
+      "title": "Projection failures",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "pose-prom",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "pose-prom",
+            "type": "prometheus"
+          },
+          "expr": "sum by(group) (rate(pose_projection_seconds_count{result=\"error\"}[2m]))",
+          "legendFormat": "{{group}}",
+          "refId": "A",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    },
+    {
+      "id": 12,
+      "title": "Owner changes",
+      "type": "timeseries",
+      "datasource": {
+        "uid": "pose-prom",
+        "type": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 40,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "uid": "pose-prom",
+            "type": "prometheus"
+          },
+          "expr": "sum(pose_worker_reassignment_seconds_count)",
+          "legendFormat": "Since scheduler start",
+          "refId": "A",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10,
+            "lineWidth": 2,
+            "spanNulls": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      }
+    }
+  ],
+  "links": [
+    {
+      "title": "Explore traces in Jaeger",
+      "type": "link",
+      "url": "http://127.0.0.1:16686",
+      "targetBlank": true
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+postgres failure detected in 5070 ms
+Pending event reclaimed and committed once
+postgres recovered
+redis failure detected in 3008 ms
+redis recovered
+Two workers registered
+{"recoveryMs":7532,"pauseCommandMs":203,"takeoverMs":6382,"firstFence":6,"nextFence":7,"oldOwnerEventsAfterTakeover":0}
