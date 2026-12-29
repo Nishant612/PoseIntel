@@ -1,3 +1,6 @@
 -r requirement.txt
 pytest>=8
 -r requirements-api.txt
+
+xgboost>=2.0
+onnxruntime>=1.17
