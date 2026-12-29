@@ -1,0 +1,56 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: poseintel
+      POSTGRES_USER: poseintel
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - poseintel-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U poseintel -d poseintel"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile.ingestion
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://poseintel:${POSTGRES_PASSWORD}@postgres:5432/poseintel
+    depends_on:
+      postgres:
+        condition: service_healthy
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.ingestion
+    environment:
+      DATABASE_URL: postgresql://poseintel:${POSTGRES_PASSWORD}@postgres:5432/poseintel
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?Set ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD}
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://127.0.0.1:3001}
+      MAX_LIVE_SESSIONS: ${MAX_LIVE_SESSIONS:-2}
+    ports:
+      - "3000:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    init: true
+  web:
+    build:
+      context: ./dashboard
+      args:
+        NEXT_PUBLIC_WS_URL: ${NEXT_PUBLIC_WS_URL:-ws://127.0.0.1:3000/live}
+    environment:
+      API_ORIGIN: http://api:3000
+    ports:
+      - "3001:3001"
+    depends_on:
+      - api
+    restart: unless-stopped
+volumes:
+  poseintel-db:

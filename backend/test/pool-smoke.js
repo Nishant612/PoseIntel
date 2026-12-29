@@ -109,9 +109,10 @@ async function main() {
     const first = await until("first prediction", () => sample(), 45000);
     const owner = ids.find((id) => docker("logs", id).includes(first.workerId));
     assert.ok(owner);
-    paused = owner;
+    const crash = process.env.POOL_FAULT === "kill";
+    if (!crash) paused = owner;
     const start = Date.now();
-    docker("pause", owner);
+    docker(crash ? "kill" : "pause", owner);
     const pauseConfirmed = Date.now();
     const next = await until(
       "failover prediction",
@@ -121,7 +122,7 @@ async function main() {
     const recoveryMs = Date.now() - start;
     assert.ok(next.fence > first.fence);
     assert.notEqual(next.sessionId, first.sessionId);
-    docker("unpause", paused);
+    if (paused) docker("unpause", paused);
     paused = undefined;
     await sleep(1800);
     await s.tick();
@@ -140,7 +141,8 @@ async function main() {
     console.log(
       JSON.stringify({
         recoveryMs,
-        pauseCommandMs: pauseConfirmed - start,
+        fault: crash ? "kill" : "pause",
+        [crash ? "killCommandMs" : "pauseCommandMs"]: pauseConfirmed - start,
         takeoverMs: takeoverAt - start,
         firstFence: first.fence,
         nextFence: next.fence,

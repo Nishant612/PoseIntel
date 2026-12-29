@@ -10,8 +10,10 @@ import psutil
 def run():
     parser = argparse.ArgumentParser()
     parser.add_argument("--soak", type=int, default=12, help="additional single-camera clips")
+    parser.add_argument("--output", type=Path, default=Path("../docs/phase9"))
     args = parser.parse_args()
-    folder = Path("../docs/phase9")
+    folder = args.output
+    folder.mkdir(parents=True, exist_ok=True)
     command = [sys.executable, "-B", "benchmark_streams.py", str(folder/"streams.json"),
                "--counts", "1", "2", "4", "8"] + ["1"] * args.soak
     start = time.monotonic()
@@ -34,3 +36,4 @@ def run():
 
 if __name__ == "__main__":
     run()
+

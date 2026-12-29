@@ -1,0 +1,68 @@
+.operations {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  min-height: 100vh;
+}
+.operations nav button {
+  width: 100%;
+  margin-bottom: 6px;
+}
+.operations progress {
+  display: block;
+  width: 110px;
+  accent-color: #14847c;
+  height: 8px;
+  margin-top: 6px;
+}
+.operations td {
+  font-size: 13px;
+  padding: 12px 8px;
+}
+.operations td button {
+  padding: 5px 9px;
+}
+.operations .danger {
+  color: #a22737;
+}
+.operations .drop {
+  background: #f6f9ff;
+  border: 2px dashed #96aed7;
+  border-radius: 12px;
+  text-align: center;
+  padding: 36px 16px;
+  cursor: pointer;
+}
+.operations .drop input {
+  max-width: 340px;
+  margin: 18px auto 0;
+  background: white;
+}
+.operations input::file-selector-button {
+  color: #255ace;
+  cursor: pointer;
+  margin-right: 12px;
+}
+@media (max-width: 850px) {
+  .operations {
+    display: block;
+  }
+  .operations nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 12px;
+  }
+  .operations nav div {
+    width: 100%;
+    margin-bottom: 6px;
+  }
+  .operations nav button {
+    width: auto;
+    font-size: 13px;
+    gap: 6px;
+    padding: 8px;
+  }
+  .operations h1 {
+    font-size: 25px;
+  }
+}

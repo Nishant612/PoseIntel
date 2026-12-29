@@ -25,11 +25,11 @@ Tests used a staged copy of Desktop SQ with isolated local PostgreSQL 16 and Red
 | Backend regression | npm.cmd test with POSEINTEL_TEST_REDIS=1 passed 19/19 across three suites in 46.618 s. Includes conflicting scheduler attempts, capacity and source matching, affinity, expired membership, cross-tenant filtering, historical allocation validation and existing event tests. |
 | Fencing | A stale token could not publish, renew or release the new assignment. An already accepted historical event remained projectable. |
 | Scaling and failover | Docker Compose built the CPU image, started two independent model processes and registered both. Pausing the active container forced takeover by a new worker and session. After resumption, the original owner produced zero accepted camera events beyond the takeover boundary in both trials. |
-| Model strategy | Models load once per replica. The [pair experiment](../phase5-batch.json) measured 268.43 ms sequential and 225.95 ms batched median per pair over six trials per mode. Runtime batching stays disabled because synchronization delay and temporal effects were not evaluated on live inputs. |
+| Model strategy | Models load once per replica. The [pair experiment](../benchmarks/phase5-batch.json) measured 268.43 ms sequential and 225.95 ms batched median per pair over six trials per mode. Runtime batching stays disabled because synchronization delay and temporal effects were not evaluated on live inputs. |
 
 ## Recovery measurements
 
-The [two raw trials](../phase5-recovery.json) used a single replay camera, capacity one per worker, 750 ms heartbeat loop, 4 s worker expiry and 6 s lease. The exercise polled roughly every 350 ms plus work time. It measured from issuing Docker pause until PostgreSQL contained a behavior prediction for the replacement session. A paused process simulates lost heartbeats and tests stale resumption. It is different from a physical host failure.
+The [two raw trials](../benchmarks/phase5-recovery.json) used a single replay camera, capacity one per worker, 750 ms heartbeat loop, 4 s worker expiry and 6 s lease. The exercise polled roughly every 350 ms plus work time. It measured from issuing Docker pause until PostgreSQL contained a behavior prediction for the replacement session. A paused process simulates lost heartbeats and tests stale resumption. It is different from a physical host failure.
 
 | Run | Fence transition | Time to new assignment | Time to stored prediction |
 |---|---|---:|---:|

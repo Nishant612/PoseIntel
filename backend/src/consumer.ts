@@ -174,7 +174,7 @@ export class Consumer {
   }
 }
 
-async function run() {
+export async function run(signal?: AbortSignal) {
   const url = secret("REDIS_URL");
   if (!url) throw Error("Set REDIS_URL");
   start("consumer", 9465);
@@ -204,12 +204,13 @@ async function run() {
   let stopping = false,
     ready = false,
     nextTrim = 0;
-  for (const signal of ["SIGINT", "SIGTERM"])
-    process.once(signal, () => {
-      stopping = true;
-    });
+  const stop = () => {
+    stopping = true;
+  };
+  process.once("SIGINT", stop);
+  process.once("SIGTERM", stop);
   try {
-    while (!stopping) {
+    while (!stopping && !signal?.aborted) {
       try {
         if (!ready) {
           await consumer.init();
@@ -230,6 +231,8 @@ async function run() {
       }
     }
   } finally {
+    process.off("SIGINT", stop);
+    process.off("SIGTERM", stop);
     clearInterval(monitor);
     client.disconnect();
     await shutdown();

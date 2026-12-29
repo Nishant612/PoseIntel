@@ -6,7 +6,7 @@
 
 - Posture Detection/src/sources.py validates operator-configured FILE, WEBCAM and RTSP aliases. src/streams.py manages camera lifecycles, bounded deques, age limits, retries, ordered inference and cleanup.
 - service.py adds authenticated FastAPI controls and application shutdown. cameras.example.json configures two independent replays. The original runner, weights, data, NestJS and Prisma remain unchanged.
-- tests/test_streams.py and tests/test_rtsp.py cover the new behavior. benchmark_streams.py records throughput and per-camera traces in docs/streams.json and docs/streams-light.json.
+- tests/test_streams.py and tests/test_rtsp.py cover the new behavior. benchmark_streams.py records throughput and per-camera traces in docs/benchmarks/streams.json and docs/benchmarks/streams-light.json.
 - README and docs/VIDEO.md, API.md, ARCHITECTURE.md, DECISIONS.md, BENCHMARKS.md and PROGRESS.md cover operation, design and results.
 
 ## Operation and decisions

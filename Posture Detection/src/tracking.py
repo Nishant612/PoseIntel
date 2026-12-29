@@ -24,3 +24,44 @@ class TemporalSmoother:
 
     def reset(self) -> None:
         self.buffers.clear()
+
+
+class SessionTracker:
+    """One ByteTrack instance per ordered camera session, never per shared YOLO."""
+    def __init__(self):
+        from itertools import count
+        from types import SimpleNamespace
+        from ultralytics.trackers.byte_tracker import BYTETracker, STrack
+
+        # Ultralytics normally resets a global ID counter on tracker creation.
+        ids = count(1)
+
+        class LocalTrack(STrack):
+            @staticmethod
+            def next_id():
+                return next(ids)
+
+        class LocalTracker(BYTETracker):
+            track_class = LocalTrack
+
+            @staticmethod
+            def reset_id():
+                pass  # Each session starts with a fresh counter above.
+
+        self.backend = LocalTracker(SimpleNamespace(
+            track_high_thresh=0.25, track_low_thresh=0.1, new_track_thresh=0.25,
+            track_buffer=30, match_thresh=0.8, fuse_score=True))
+
+    def update(self, poses, shape):
+        import numpy as np
+        from ultralytics.engine.results import Boxes
+
+        rows = np.asarray([[*p.box, p.score, 0] for p in poses], dtype=np.float32)
+        tracks = self.backend.update(Boxes(rows.reshape(-1, 6), shape[:2]))
+        # Last column refers to the original detection, even after score filtering.
+        return [(int(t[4]), poses[int(t[-1])]) for t in tracks]
+
+    def prune(self, smoother):
+        live = {t.track_id for t in self.backend.tracked_stracks + self.backend.lost_stracks}
+        for key in set(smoother.buffers) - live:
+            del smoother.buffers[key]

@@ -35,6 +35,12 @@ export class Login {
   @Length(12, 128)
   password!: string;
 }
+export class Join extends Login {
+  @Field({ format: "password" })
+  @IsString()
+  @Length(16, 128)
+  inviteCode!: string;
+}
 export class Register extends Login {
   @Field() @Trim() @IsString() @Length(1, 100) organization!: string;
 }

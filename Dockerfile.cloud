@@ -1,0 +1,29 @@
+FROM node:24-bookworm-slim AS build
+WORKDIR /app/backend
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+COPY backend/package*.json ./
+COPY backend/prisma ./prisma
+RUN npm ci --no-audit --no-fund
+COPY backend/tsconfig.json ./
+COPY backend/src ./src
+COPY backend/vendor ./vendor
+RUN npm run build
+
+FROM python:3.12-slim-bookworm
+ENV PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=2 NODE_ENV=production API_HOST=0.0.0.0 PRIVATE_DEMO=1 MODEL_DIR=/app/vision
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates libgl1 libglib2.0-0 libgomp1 libstdc++6 && rm -rf /var/lib/apt/lists/* && useradd --create-home pose
+COPY --from=build /usr/local/bin/node /usr/local/bin/node
+WORKDIR /app/vision
+COPY ["Posture Detection/requirements-ingestion.txt", "./"]
+RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.6.0 torchvision==0.21.0 && pip install --no-cache-dir -r requirements-ingestion.txt
+COPY ["Posture Detection/src", "./src"]
+COPY ["Posture Detection/config.py", "Posture Detection/analyze.py", "Posture Detection/live_worker.py", "Posture Detection/yolov8n-pose.pt", "./"]
+COPY ["Posture Detection/models/posture_classifier.pth", "./models/"]
+WORKDIR /app/backend
+COPY --from=build /app/backend/dist ./dist
+COPY --from=build /app/backend/vendor ./vendor
+COPY --from=build /app/backend/prisma ./prisma
+# Prisma CLI and its engine are required for migrations on each deployment.
+COPY --from=build /app/backend/node_modules ./node_modules
+USER pose
+CMD ["sh", "-c", "node node_modules/prisma/build/index.js migrate deploy --schema prisma/schema.prisma && exec node dist/main.js"]

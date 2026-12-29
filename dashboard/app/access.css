@@ -1,0 +1,169 @@
+.access {
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  min-height: 100svh;
+  background: white;
+  color: #132947;
+}
+.access aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(32px, 4.6vw, 80px);
+  background: #102542;
+  color: white;
+}
+.access .wordmark {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 720;
+  font-size: 24px;
+  letter-spacing: -0.8px;
+}
+.access .wordmark svg {
+  color: #72edd8;
+}
+.pose-art {
+  width: 100%;
+  max-width: 510px;
+  align-self: center;
+}
+.access .caption p {
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #72edd8;
+  font-weight: 650;
+  margin-bottom: 14px;
+}
+.access .caption strong {
+  display: block;
+  font-size: clamp(28px, 3.2vw, 54px);
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+  font-weight: 600;
+}
+.access-body {
+  display: grid;
+  place-items: center;
+  padding: 40px 24px;
+}
+.access form {
+  border: none;
+  padding: 0;
+  gap: 20px;
+  max-width: 410px;
+  width: 100%;
+}
+.access-heading {
+  margin-bottom: 10px;
+}
+.access h1 {
+  font-size: clamp(30px, 3vw, 42px);
+  letter-spacing: -0.045em;
+  line-height: 1.18;
+  margin-bottom: 10px;
+}
+.access p {
+  color: #546780;
+}
+.access label {
+  font-weight: 600;
+  font-size: 14px;
+}
+.access .field {
+  display: flex;
+  align-items: center;
+  border: 1px solid #c8d4e2;
+  border-radius: 10px;
+  margin-top: 8px;
+  padding-left: 15px;
+  color: #617590;
+}
+.access .field:focus-within {
+  outline: 3px solid #e2ebff;
+  border-color: #255ace;
+}
+.access .field svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.access input {
+  margin: 0;
+  border: none;
+  padding: 13px 12px;
+  min-width: 0;
+  outline: none;
+  font-size: 16px;
+  color: #122944;
+  font-weight: 400;
+}
+.access input::placeholder {
+  color: #6a7d94;
+}
+.access button {
+  border: 0;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.access button:focus-visible {
+  outline: 3px solid #739cf4;
+  outline-offset: 2px;
+}
+.access .field button {
+  padding: 15px;
+}
+.access .primary {
+  padding: 14px;
+  gap: 12px;
+  margin-top: 4px;
+}
+.access .swap,
+.access .privacy {
+  text-align: center;
+  font-size: 14px;
+}
+.access .swap button {
+  color: #2157c0;
+  padding: 4px;
+}
+.access .privacy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  border-top: 1px solid #e4eaf2;
+  padding-top: 20px;
+}
+.access [role="alert"] {
+  color: #9b2333;
+  background: #fff2f2;
+  border-radius: 9px;
+  padding: 12px;
+  font-size: 14px;
+}
+@media (max-width: 760px) {
+  .access {
+    display: flex;
+    flex-direction: column;
+  }
+  .access aside {
+    padding: 18px 24px;
+  }
+  .access .caption,
+  .pose-art {
+    display: none;
+  }
+  .access-body {
+    flex: 1;
+    padding-block: 30px;
+  }
+  .access form {
+    gap: 16px;
+  }
+}

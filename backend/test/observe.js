@@ -187,6 +187,18 @@ async function main() {
         ops.includes("frame.publish") &&
         ops.includes("project.storage"),
     );
+    const startUs = t.spans.find(
+      (span) => span.operationName === "frame.predict",
+    ).startTime;
+    const stored = t.spans.filter(
+      (span) => span.operationName === "project.storage",
+    );
+    const elapsedMs =
+      (Math.max(...stored.map((span) => span.startTime + span.duration)) -
+        startUs) /
+      1000;
+    assert(Number.isFinite(elapsedMs) && elapsedMs >= 0);
+    console.log("Prediction start to last traced storage span ms", elapsedMs);
     assert(logs.join("").includes(tid));
     const apiProbe = await fetch("http://127.0.0.1:18008/v1/publisher", {
       headers: { traceparent: "00-" + traceId + "-1234567890abcdef-01" },

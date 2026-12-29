@@ -1,0 +1,23 @@
+**
+!backend/
+!backend/package*.json
+!backend/tsconfig.json
+!backend/prisma/
+!backend/prisma/**
+!backend/src/
+!backend/src/**
+!backend/vendor/
+!backend/vendor/**
+!Posture Detection/
+!Posture Detection/requirements-ingestion.txt
+!Posture Detection/src/
+!Posture Detection/src/*.py
+!Posture Detection/analyze.py
+!Posture Detection/live_worker.py
+!Posture Detection/config.py
+!Posture Detection/yolov8n-pose.pt
+!Posture Detection/models/
+!Posture Detection/models/posture_classifier.pth
+**/.env
+**/node_modules
+**/__pycache__

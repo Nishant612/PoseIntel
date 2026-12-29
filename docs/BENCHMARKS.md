@@ -4,8 +4,8 @@ Windows x64, AMD Ryzen 5 5600H, eight PyTorch threads, CPU only. Python 3.14.7, 
 
 | Run | Sampled frames/s | P50 ms | P95 ms | P99 ms |
 |---|---:|---:|---:|---:|
-| [Original with FPS supplied](baseline.json) | 15.40 | 63.91 | 71.35 | 80.08 |
-| [Modular](refactored.json) | 14.92 | 64.84 | 80.90 | 98.21 |
+| [Original with FPS supplied](benchmarks/baseline.json) | 15.40 | 63.91 | 71.35 | 80.08 |
+| [Modular](benchmarks/refactored.json) | 14.92 | 64.84 | 80.90 | 98.21 |
 
 One sequential trial per version. Each sample spans decode completion to the first writer call, including pose inference, classification and annotation. The first five sampled frames are retained in JSON but excluded from summary statistics. Throughput is 1000 divided by mean milliseconds. Model initialization, decoding, hashing, encoding and display are outside the timing interval. The measured rate fell about 3.2%. Repeated trials would be needed to distinguish a regression from runtime variability. These measurements do not establish live throughput, accuracy or multi-camera capacity.
 
@@ -36,11 +36,11 @@ Same CPU host and bundled 365-frame clip as Phase 1. Python 3.14.7, torch 2.14.0
 | 8 | 4 | 3 | 728 | 113 | 597 | 18 | 12.98 | 112.39 | 8.70 | 447.1 / 538.7 / 609.0 |
 | 2 | 8 | 1 | 90 | 90 | 0 | 0 | 12.26 | 95.92 | 7.34 | 137.7 / 251.8 / 294.1 |
 
-Latency spans completed decode to available prediction, including queue wait. The 500 ms age cutoff is checked before prediction, so final latency can exceed it. Stride skips are excluded from drops. Eight concurrent readers completed, but 84.5% of sampled frames were dropped. The lighter two-camera configuration reduced workload and completed every sampled frame in this trial. Reproduce via [the guide](VIDEO.md). [Raw 1–8 traces](streams.json) and [lighter replay](streams-light.json).
+Latency spans completed decode to available prediction, including queue wait. The 500 ms age cutoff is checked before prediction, so final latency can exceed it. Stride skips are excluded from drops. Eight concurrent readers completed, but 84.5% of sampled frames were dropped. The lighter two-camera configuration reduced workload and completed every sampled frame in this trial. Reproduce via [the guide](VIDEO.md). [Raw 1–8 traces](benchmarks/streams.json) and [lighter replay](benchmarks/streams-light.json).
 
 ## Phase 5 | two-input detector experiment
 
-[Raw trial data](phase5-batch.json). Run python -B benchmark_batch.py local-batch.json in Posture Detection. The existing YOLO detector processed frames 8 and 24 of the sample on Windows, Ryzen 5 5600H CPU, PyTorch 2.14.0+cpu, eight threads. One warm-up for each mode preceded six alternating trials per mode. Docker image preparation was running on the same host. These are detector-only pair times, with no live queueing, feature extraction, classification, event publishing or storage.
+[Raw trial data](benchmarks/phase5-batch.json). Run python -B benchmark_batch.py local-batch.json in Posture Detection. The existing YOLO detector processed frames 8 and 24 of the sample on Windows, Ryzen 5 5600H CPU, PyTorch 2.14.0+cpu, eight threads. One warm-up for each mode preceded six alternating trials per mode. Docker image preparation was running on the same host. These are detector-only pair times, with no live queueing, feature extraction, classification, event publishing or storage.
 
 | Execution | Median per pair | Detections per input |
 |---|---:|---|
@@ -51,7 +51,7 @@ The largest absolute difference in corresponding keypoint tensors was 0.000183. 
 
 ## Phase 5 | recovery
 
-The two-replica exercise measured 17.192 s to a stored prediction before predictor warm-up and 8.735 s in the warmed trial. See [raw results](phase5-recovery.json) and [measurement conditions](phases/PHASE_5_REPORT.md). Each mode was exercised once.
+The two-replica exercise measured 17.192 s to a stored prediction before predictor warm-up and 8.735 s in the warmed trial. See [raw results](benchmarks/phase5-recovery.json) and [measurement conditions](phases/PHASE_5_REPORT.md). Each mode was exercised once.
 
 ## Phase 9 | Local validation
 

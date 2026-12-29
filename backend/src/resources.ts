@@ -1,3 +1,4 @@
+import { InFlight } from "./inflight";
 import {
   Body,
   Controller,
@@ -88,17 +89,32 @@ export class OrganizationController {
 @ApiTags("Cameras")
 @Controller("cameras")
 export class CameraController {
+  private readonly lists = new InFlight<import("@prisma/client").Camera[]>();
+  private async changed<T>(write: PromiseLike<T>) {
+    const result = await write;
+    this.lists.invalidate();
+    return result;
+  }
   constructor(private db: Db) {}
   @Get()
   list(@Org() orgId: string, @Query() query: CameraQuery) {
-    return this.db.camera.findMany({
-      where: {
-        orgId,
-        kind: query.kind,
-        name: { contains: query.q, mode: "insensitive" },
-      },
-      ...page(query),
-    });
+    const key = JSON.stringify([
+      orgId,
+      query.page,
+      query.limit,
+      query.kind,
+      query.q,
+    ]);
+    return this.lists.read(key, () =>
+      this.db.camera.findMany({
+        where: {
+          orgId,
+          kind: query.kind,
+          name: { contains: query.q, mode: "insensitive" },
+        },
+        ...page(query),
+      }),
+    );
   }
   @Get(":id")
   detail(@Org() orgId: string, @Param("id", ParseUUIDPipe) id: string) {
@@ -109,7 +125,7 @@ export class CameraController {
   @Admin()
   @Post()
   create(@Org() orgId: string, @Body() data: CameraInput) {
-    return this.db.camera.create({ data: { ...data, orgId } });
+    return this.changed(this.db.camera.create({ data: { ...data, orgId } }));
   }
   @Admin()
   @Put(":id")
@@ -118,15 +134,19 @@ export class CameraController {
     @Param("id", ParseUUIDPipe) id: string,
     @Body() data: CameraInput,
   ) {
-    return this.db.camera.update({
-      where: { orgId_id: { orgId, id } },
-      data: { name: data.name, kind: data.kind, source: data.source },
-    });
+    return this.changed(
+      this.db.camera.update({
+        where: { orgId_id: { orgId, id } },
+        data: { name: data.name, kind: data.kind, source: data.source },
+      }),
+    );
   }
   @Admin()
   @Delete(":id")
   remove(@Org() orgId: string, @Param("id", ParseUUIDPipe) id: string) {
-    return this.db.camera.delete({ where: { orgId_id: { orgId, id } } });
+    return this.changed(
+      this.db.camera.delete({ where: { orgId_id: { orgId, id } } }),
+    );
   }
 }
 

@@ -1,0 +1,4 @@
+-r requirements-phase14.txt
+onnx==1.24.0
+onnxruntime-directml==1.24.4
+psutil>=5

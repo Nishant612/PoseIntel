@@ -241,7 +241,7 @@ export class Scheduler {
   }
 }
 
-async function main() {
+export async function main(signal?: AbortSignal) {
   const orgId = uuid.parse(process.env.POSEINTEL_ORG_ID);
   const ids = z
     .array(uuid)
@@ -253,6 +253,10 @@ async function main() {
     redisOptions,
   );
   redis.on("error", () => log("redis_unavailable"));
+  let stopping = false;
+  const stop = () => {
+    stopping = true;
+  };
   try {
     const scheduler = new Scheduler(db, redis, orgId, ids);
     if (process.argv.includes("--status")) {
@@ -260,13 +264,10 @@ async function main() {
       return;
     }
     start("scheduler", 9466);
-    let stop = false;
-    for (const sig of ["SIGINT", "SIGTERM"])
-      process.once(sig, () => {
-        stop = true;
-      });
+    process.once("SIGINT", stop);
+    process.once("SIGTERM", stop);
     const circuit = new Circuit();
-    while (!stop) {
+    while (!stopping && !signal?.aborted) {
       try {
         await circuit.run(() =>
           operation("scheduler.tick", () => scheduler.tick()),
@@ -278,6 +279,8 @@ async function main() {
       await sleep(400 + Math.random() * 200);
     }
   } finally {
+    process.off("SIGINT", stop);
+    process.off("SIGTERM", stop);
     redis.disconnect();
     await shutdown();
     await db.$disconnect();

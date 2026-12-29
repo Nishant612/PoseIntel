@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQ · Mobile preview</title>
+<style>body{background:#101d29;color:#f3fafb;font:16px/1.5 system-ui;margin:5vw auto;padding:0 5vw;max-width:850px}h1{font-size:1.7em}small,output{color:#86e7cf}button,input::file-selector-button{padding:.8em;border:none;border-radius:.5em;background:#86e7cf;font-weight:bold}canvas{width:100%;background:#071318;margin:1em 0}input{max-width:100%}label{display:block;margin:1em 0}</style>
+<small>SQ &nbsp; / &nbsp; PHASE 20 &nbsp; · &nbsp; EXPERIMENTAL</small>
+<h1>Classroom video preview</h1>
+<p>Choose a local clip. Frames stay on this device. Predictions can be wrong, especially for hand raising and facing forward.</p>
+<input id="file" type="file" accept="video/*">
+<label>Analysis limit <select id="rate"><option>6</option><option selected>12</option><option>20</option><option>30</option></select> FPS</label>
+<button id="play" disabled>Start</button> <output id="info">Loading local models…</output>
+<video muted playsinline hidden></video><canvas id="view" width="640" height="360"></canvas>
+<p>Boxes show single-frame predictions for up to 16 people. A score below 0.70 displays as uncertain. Scores are uncalibrated.</p>
+<script src="ort.wasm.min.js"></script><script src="preview.js"></script></html>

@@ -102,7 +102,7 @@ def main():
     model = Engine.load(Settings())
     # Pay predictor initialization cost before a standby is considered healthy.
     model.predict(np.zeros((850, 478, 3), dtype=np.uint8))
-    model.smoother.reset()
+    model.reset()
     directory = Path(os.environ["WORKER_OUTBOX_DIR"])
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / (os.getenv("WORKER_SLOT", socket.gethostname())+".sqlite")

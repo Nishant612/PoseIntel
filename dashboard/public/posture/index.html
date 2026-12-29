@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Posture preview · SQ</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f6f8;color:#132944;font:16px/1.5 system-ui;margin:0}
+main{max-width:960px;margin:auto;padding:clamp(16px,4vw,44px)}
+header,.controls,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #cdd9e4;padding-bottom:16px}strong{letter-spacing:.08em}
+small,footer{color:#465d73;font-size:.875rem}h1{font-size:clamp(26px,5vw,40px);letter-spacing:-.04em;line-height:1.12;margin:32px 0 10px}
+.controls{background:white;padding:16px;border:1px solid #dbe4ea;border-radius:14px}
+button,select,input::file-selector-button{border:1px solid #ccd8e4;border-radius:8px;padding:10px 14px;background:white;font-weight:600;cursor:pointer}
+button{background:#145fba;color:white;min-width:94px;border-color:transparent}button:disabled{opacity:.5;cursor:default}
+input{max-width:100%;min-width:0}canvas{display:block;width:100%;max-height:65vh;object-fit:contain;background:#101d29;border-radius:12px}
+.stage{position:relative;margin:16px 0}.stage span{position:absolute;inset:0;display:grid;place-items:center;color:#ddebf5;text-align:center;padding:16px}
+.stage span[hidden]{display:none}a{color:#155ba0}output{font-weight:600}p{max-width:72ch}
+</style></head><body><main>
+<header><strong>SQ / VIDEO LIBRARY</strong><small>Experimental · Runs on this device</small></header>
+<h1>Posture preview</h1>
+<p>Choose a classroom video to check visible postures. The video stays on this device. No results are saved.</p>
+<div class="controls"><input id="file" aria-label="Choose local video" type="file" accept="video/*">
+<label>Pose <select id="size"><option value="0">Auto</option><option value="224">Fast · 224</option><option value="256">Crowded · 256</option></select></label>
+<label>FPS limit <select id="rate"><option>6</option><option selected>12</option><option>20</option><option>30</option></select></label>
+<button id="play" disabled>Start</button></div>
+<video muted playsinline hidden></video>
+<div class="stage"><canvas id="view" width="640" height="360"></canvas><span id="empty">Choose a video, then press Start</span></div>
+<footer><output id="info">Loading local models…</output><span id="backend"></span></footer>
+<p><small>Auto uses 256 pixels for landscape video and 224 otherwise. Use Crowded if people are missed. Up to 16 people per frame. Scores below 70% appear as uncertain. Reading and writing can look similar. Review predictions before using them.</small></p>
+<a href="?cpu=1">Use CPU</a> · <a href="?gpu=1">Try GPU</a>
+</main><script src="ort.all.min.js"></script><script src="preview.js"></script></body></html>

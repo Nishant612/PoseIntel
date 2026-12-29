@@ -1,0 +1,58 @@
+.pose-shell { min-height: 100vh; color: #162b45; background: #f3f6fa; }
+.pose-header { height: 68px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; background: white; border-bottom: 1px solid #dce5ef; }
+.pose-header button, .actions button { display: inline-flex; align-items: center; gap: 8px; }
+.pose-header .brand { border: 0; font-size: 23px; font-weight: 750; color: #123e58; }
+.pose-layout { display: grid; grid-template-columns: 215px minmax(0,1fr); min-height: calc(100vh - 68px); }
+.pose-nav { padding: 20px 12px; background: #112b42; }
+.pose-nav button { width: 100%; margin-bottom: 5px; color: #c4d6e4; }
+.pose-nav button[aria-current="page"] { background: #224b62; color: #8ff1db; }
+.pose-main { padding: clamp(20px,4vw,56px); max-width: 1500px; width: 100%; margin: 0 auto; }
+.pose-main > p { color: #53677d; margin: 5px 0 22px; }
+.pose-main h1 { margin-bottom: 4px; }
+.hero { border: 0; background: linear-gradient(125deg,#102d45,#175c65); color: white; padding: clamp(25px,5vw,68px); }
+.hero h1 { font-size: clamp(44px,6vw,80px); line-height: 1.1; margin: 12px 0; }
+.hero > p { max-width: 650px; font-size: 20px; color: #d3e9ed; }
+.eyebrow { color: #81e6ce; text-transform: uppercase; letter-spacing: .15em; font-weight: 700; font-size: 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+.feature-grid, .number-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.feature-grid { margin-top: 38px; }
+.hero .panel { background: #ffffff12; border: 1px solid #ffffff36; }
+.hero .panel p { color: #d3e9ed; }
+.panel { background: white; border: 1px solid #dbe5ef; border-radius: 15px; padding: 20px; }
+.number { display: flex; flex-direction: column; gap: 8px; }
+.number span, .panel small { color: #52677e; }
+.number strong { font-size: 30px; font-weight: 700; color: #13475b; }
+.stack, .monitor-grid { display: grid; gap: 16px; margin-top: 16px; }
+.monitor-grid { grid-template-columns: minmax(0,3fr) minmax(210px,1fr); }
+.source-controls { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+.source-controls label, .session-picker { display: grid; gap: 5px; font-size: 13px; font-weight: 600; }
+.source-controls label { flex: 1 1 130px; }
+.source-controls input, .source-controls select { margin: 0; width: 100%; }
+.video-stage { position: relative; background: #102438; border-radius: 12px; overflow: hidden; aspect-ratio: 16/9; }
+.video-stage video { width: 100%; height: 100%; max-height: none; border-radius: 0; object-fit: fill; }
+.overlay, .video-placeholder { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.processed-frame { position: absolute; inset: 0; width: 100%; height: 100%; }
+.video-placeholder { display: grid; place-items: center; color: #bfd1e1; }
+.detection { display: grid; gap: 3px; border-bottom: 1px solid #e4ebf3; padding: 12px 0; }
+.bar-row { display: grid; grid-template-columns: 105px 1fr 45px; gap: 12px; align-items: center; margin: 12px 0; }
+.bar-track { height: 12px; background: #e4edf3; border-radius: 8px; overflow: hidden; }
+.bar-track i { display: block; height: 100%; background: #168c84; border-radius: 8px; }
+.table-wrap { max-height: 360px; overflow: auto; }
+.session-picker { margin: 12px 0; max-width: 440px; }
+.sequence { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+.sequence span { display: grid; gap: 3px; background: #eaf3f4; padding: 8px; border-radius: 6px; font-size: 12px; }
+.panel ol { list-style: decimal; padding-left: 22px; }
+.panel li { margin: 8px 0; }
+.panel h3 { font-weight: 700; margin-top: 18px; }
+@media(max-width: 950px) {
+  .pose-layout { grid-template-columns: 1fr; }
+  .pose-nav { display: flex; overflow-x: auto; padding: 8px; gap: 4px; }
+  .pose-nav button { width: auto; margin: 0; }
+  .monitor-grid { grid-template-columns: 1fr; }
+}
+@media(max-width: 600px) {
+  .feature-grid, .number-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .feature-grid { grid-template-columns: 1fr; }
+  .pose-header { padding: 0 14px; }
+  .pose-main { padding: 16px; }
+}

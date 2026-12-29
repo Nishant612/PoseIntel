@@ -31,7 +31,7 @@ from src.streams import Streams
 def shared_engine():
     global engine
     if engine is None:
-        engine = Engine.load(Settings())
+        engine = Engine.load(Settings(tracking=False))
     return engine
 
 

@@ -27,7 +27,11 @@ class Classifier:
         self.model.eval()
 
     @torch.no_grad()
-    def __call__(self, features: list[float]) -> tuple[int, float]:
+    def probabilities(self, features: list[float]):
         logits = self.model(torch.tensor([features], dtype=torch.float32))
         probs = torch.softmax(logits, dim=1)
-        return probs.argmax(1).item(), probs.max().item()
+        return probs[0].numpy()
+
+    def __call__(self, features: list[float]) -> tuple[int, float]:
+        probs = self.probabilities(features)
+        return int(probs.argmax()), float(probs.max())

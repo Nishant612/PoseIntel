@@ -182,3 +182,30 @@ sequenceDiagram
 
 One backend image has three runtime commands. A separate migration target keeps the Prisma CLI out of running servers. The Next standalone image builds its internal proxy destination into the rewrite. The Python worker and FastAPI share the model layers. FastAPI is independent of the scheduled inference path. The demo runs without object storage. Redis holds metadata and leases, while local files remain read-only inputs. The worker outbox is temporary in this deployment and can be lost on container removal. See [contracts](CONTRACTS.md) and [deployment](DEPLOYMENT.md).
 
+
+## Phase 12 | Ordered tracking
+
+Each video engine owns ByteTrack and its vote buffers. Shared YOLO inference supplies boxes and poses. Video slots now represent session-local track IDs. Reconnects reset both histories. Single-image requests keep frame-local slots. See the [Phase 12 report](phases/PHASE_12_REPORT.md).
+
+## Phase 13 | Visibility and smoothing
+
+Tracked video uses per-session PoseFilter histories after ByteTrack. Weighted joint visibility gates coordinate filtering, probability averaging and label confirmation. Abstentions preserve the event schema by omitting low-evidence outputs. [Comparison and rollback](phases/PHASE_13_REPORT.md).
+
+## Phase 18 | Optional batched preview
+
+The preview samples the latest frame per camera, groups compatible letterbox shapes for the ONNX pose graph, runs independent ByteTrack sessions and batches eligible person crops for Phase 17 classification. Reconnects reset track, sampling and feature history per source. The preview never publishes to production. See [Phase 18](phases/PHASE_18_REPORT.md).
+
+## Phase 19 | Optional DirectML path
+
+The isolated preview caches fixed-shape DirectML sessions for pose and visual encoding. Temporal inference stays on CPU. The original Phase 18 classifier remains the default. The alternative recovery graph is opt-in. See [benchmarks](phases/PHASE_19_REPORT.md).
+## Phase 20 mobile experiment
+
+The optional phase20_runtime.Mobile worker uses the Phase 18 detector, SQ tracking and occlusion filters, a 32×32 RGB and pose ONNX classifier and per-track smoothing. The standalone phase20_web preview uses local WASM with single-frame predictions. Neither path writes events or changes service defaults. See [Phase 20](phases/PHASE_20_REPORT.md).
+
+## Phase 21 optional classifier
+
+Engine.load with phase21=True reuses YOLO and session tracking with a distinct six-label classifier and per-track probability smoothing. Local analyzer and webcam support --phase21. Default API labels remain unchanged. [Measurements and deployment](phases/PHASE_21_REPORT.md).
+
+## Phase 22 website posture preview
+
+Video library links to /posture/index.html in dashboard/public. The local browser runs YOLO plus Phase 20 and 21 heads without sending frames to the service. [Comparison](phases/PHASE_22_REPORT.md).

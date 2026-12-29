@@ -75,6 +75,11 @@ if __name__ == "__main__":
     parser.add_argument("--output", default=config.OUTPUT_VIDEO)
     parser.add_argument("--headless", action="store_true")
     parser.add_argument("--stride", type=int, default=config.INFERENCE_EVERY_N_FRAMES)
+    parser.add_argument("--dense", action="store_true", help="Use 960px pose input for crowded scenes")
+    parser.add_argument("--no-tracking", action="store_true", help="Use legacy frame slots")
+    parser.add_argument("--legacy-smoothing", action="store_true", help="Use Phase 12 voting")
     args = parser.parse_args()
-    frames = run_inference(args.input, args.output, not args.headless, Settings(stride=args.stride))
+    frames = run_inference(args.input, args.output, not args.headless, Settings(
+        stride=args.stride, image_size=960 if args.dense else 640, tracking=not args.no_tracking,
+        adaptive=not args.legacy_smoothing))
     print(f"Read {frames} frames. Saved {args.output}")

@@ -7,6 +7,7 @@ COPY prisma ./prisma
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 COPY tsconfig.json ./
 COPY src ./src
+COPY vendor ./vendor
 RUN npm run build
 FROM build AS migrate
 USER node
@@ -17,5 +18,6 @@ FROM base
 ENV NODE_ENV=production
 COPY --from=production /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
+COPY --from=build /app/vendor ./vendor
 USER node
 CMD ["node","dist/main.js"]

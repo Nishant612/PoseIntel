@@ -22,6 +22,8 @@ model Organization {
   id        String          @id @default(uuid()) @db.Uuid
   name      String
   createdAt DateTime        @default(now())
+  devices   Device[]
+  videos    Video[]
   users     User[]
   cameras   Camera[]
   workers   Worker[]
@@ -143,4 +145,104 @@ model Allocation {
   sessionId String  @unique @db.Uuid
   session   Session @relation(fields: [sessionId], references: [id])
   alias     String
+}
+
+enum UploadState {
+  STARTING
+  UPLOADING
+  PAUSED
+  FAILED
+  COMPLETING
+  VERIFYING
+  INTEGRITY_FAILED
+  READY
+  DELETING
+}
+
+enum JobState {
+  IDLE
+  PROCESSING
+  DONE
+  FAILED
+}
+
+model Device {
+  id           String       @id @default(uuid()) @db.Uuid
+  orgId        String       @db.Uuid
+  organization Organization @relation(fields: [orgId], references: [id])
+  name         String
+  type         String
+  location     String
+  firmware     String
+  lastActivity DateTime?
+  archived     Boolean      @default(false)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  videos       Video[]
+
+  @@unique([orgId, id])
+  @@index([orgId, archived])
+}
+
+model Video {
+  id           String        @id @default(uuid()) @db.Uuid
+  orgId        String        @db.Uuid
+  organization Organization  @relation(fields: [orgId], references: [id])
+  deviceId     String?       @db.Uuid
+  device       Device?       @relation(fields: [orgId, deviceId], references: [orgId, id], onDelete: Restrict)
+  filename     String
+  key          String        @unique
+  size         Float
+  chunk        Int
+  sha256       String
+  multipart    String?
+  status       UploadState   @default(STARTING)
+  progress     Int           @default(0)
+  stored       Boolean       @default(false)
+  job          JobState      @default(IDLE)
+  results      Json?
+  error        String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  parts        UploadPart[]
+  history      ActivityLog[]
+
+  @@unique([orgId, sha256])
+  @@index([orgId, createdAt])
+  @@index([orgId, status])
+  @@index([orgId, deviceId])
+}
+
+model UploadPart {
+  videoId   String   @db.Uuid
+  video     Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  number    Int
+  etag      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@id([videoId, number])
+}
+
+model ActivityLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  videoId   String   @db.Uuid
+  video     Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  message   String
+  createdAt DateTime @default(now())
+
+  @@index([videoId, createdAt])
+}
+
+model MonitoringSession {
+  id        String   @id @default(uuid()) @db.Uuid
+  orgId     String   @db.Uuid
+  name      String
+  source    String
+  status    String   @default("LIVE")
+  stats     Json
+  createdAt DateTime @default(now())
+  endedAt   DateTime?
+
+  @@index([orgId, createdAt])
 }

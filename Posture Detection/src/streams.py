@@ -231,7 +231,10 @@ class Stream:
                         telemetry.count("frame_drops", 1, "expired")
                         continue
                 if generation != packet.generation:
-                    self.engine.smoother.reset()
+                    if hasattr(type(self.engine), "reset"):
+                        self.engine.reset()
+                    else:
+                        self.engine.smoother.reset()
                     generation = packet.generation
                 estimates, headers = telemetry.predict(self.engine, packet.image)
             with self.cv:

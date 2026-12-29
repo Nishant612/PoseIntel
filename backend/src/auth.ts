@@ -1,3 +1,4 @@
+import { InFlight } from "./inflight";
 import {
   Body,
   CanActivate,
@@ -18,7 +19,7 @@ import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { Db, safeUser } from "./db";
-import { Login, Register } from "./dto";
+import { Login, Register, Join } from "./dto";
 
 const derive = promisify(scrypt);
 export async function hash(
@@ -36,6 +37,12 @@ export const Org = createParamDecorator(
 @Injectable()
 export class Access implements CanActivate {
   private readonly circuit = new Circuit();
+  private readonly users = new InFlight<
+    | import("@prisma/client").Prisma.UserGetPayload<{
+        select: typeof safeUser;
+      }>
+    | null
+  >();
   constructor(
     private db: Db,
     private jwt: JwtService,
@@ -58,13 +65,15 @@ export class Access implements CanActivate {
     } catch {
       throw new UnauthorizedException();
     }
-    req.user = await this.circuit.run(
-      async () =>
-        await this.db.user.findUnique({
-          where: { id: sub },
-          select: safeUser,
-        }),
-      unavailable,
+    req.user = await this.users.read(sub, () =>
+      this.circuit.run(
+        async () =>
+          await this.db.user.findUnique({
+            where: { id: sub },
+            select: safeUser,
+          }),
+        unavailable,
+      ),
     );
     if (!req.user) throw new UnauthorizedException();
     if (
@@ -96,6 +105,13 @@ export class AuthController {
     summary: "Create a new organization and its first administrator atomically",
   })
   async register(@Body() input: Register) {
+    if (
+      process.env.MONGODB_URI ||
+      process.env.ADMIN_EMAIL ||
+      process.env.S3_BUCKET ||
+      process.env.PRIVATE_DEMO === "1"
+    )
+      throw new ForbiddenException("Registration closed");
     const passwordHash = await hash(input.password);
     const user = await this.db.$transaction(async (tx) => {
       const org = await tx.organization.create({
@@ -110,6 +126,38 @@ export class AuthController {
         },
         select: safeUser,
       });
+    });
+    return this.token(user.id);
+  }
+  @Post("join")
+  @ApiOperation({ summary: "Join the configured organization as a viewer" })
+  async join(@Body() input: Join) {
+    const code = process.env.VIEWER_INVITE_CODE;
+    const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+    const denied = new ForbiddenException(
+      "Check your invitation or contact the administrator.",
+    );
+    if (
+      !email ||
+      !code ||
+      code.length < 16 ||
+      Buffer.byteLength(code) !== Buffer.byteLength(input.inviteCode) ||
+      !timingSafeEqual(Buffer.from(code), Buffer.from(input.inviteCode))
+    )
+      throw denied;
+    const owner = await this.db.user.findUnique({
+      where: { email },
+      select: { orgId: true, role: true },
+    });
+    if (owner?.role !== "ADMIN") throw denied;
+    const user = await this.db.user.create({
+      data: {
+        orgId: owner.orgId,
+        role: "VIEWER",
+        email: input.email,
+        passwordHash: await hash(input.password),
+      },
+      select: { id: true },
     });
     return this.token(user.id);
   }

@@ -6,6 +6,13 @@ import {
   unavailable,
   OpenCircuit,
 } from "./resilience";
+import { ensureAdmin } from "./bootstrap";
+import { Media } from "./ingestion/media";
+import { Library } from "./ingestion/library";
+import { Uploads } from "./ingestion/uploads";
+import { Storage } from "./ingestion/storage";
+import { Jobs } from "./ingestion/jobs";
+import { Monitoring, MonitoringController } from "./monitoring";
 import { contracts } from "./contracts";
 import {
   ArgumentsHost,
@@ -60,6 +67,14 @@ class Errors implements ExceptionFilter {
         message = "Database unavailable";
       }
     }
+    // PostgreSQL 19 reports RESTRICT as SQLSTATE 23001 with Prisma 6.
+    if (
+      error instanceof Prisma.PrismaClientUnknownRequestError &&
+      error.message.includes('PostgresError { code: "23001"')
+    ) {
+      statusCode = 409;
+      message = "Record is still in use";
+    }
     if (unavailable(error) || error instanceof OpenCircuit) {
       statusCode = 503;
       message = "Dependency unavailable";
@@ -92,12 +107,19 @@ class Errors implements ExceptionFilter {
     }),
   ],
   controllers: [
+    MonitoringController,
+    Media,
+    Library,
+    Uploads,
     AuthController,
     CameraController,
     OrganizationController,
     RecordsController,
   ],
   providers: [
+    Monitoring,
+    Storage,
+    Jobs,
     {
       provide: "telemetryShutdown",
       useValue: { onApplicationShutdown: shutdown },
@@ -113,7 +135,13 @@ export async function createApp() {
     abortOnError: false,
     logger: ["error"],
   });
+  app.get(Monitoring).attach(app.getHttpServer());
   start("api", 9464);
+  if (process.env.WEB_ORIGIN)
+    app.enableCors({
+      exposedHeaders: ["ETag"],
+      origin: new URL(process.env.WEB_ORIGIN).origin,
+    });
   app.use(requestTrace);
   app.use(controls(app.get(Db)));
   app.setGlobalPrefix("v1");
@@ -141,18 +169,22 @@ export async function createApp() {
 if (require.main === module) {
   createApp()
     .then(async (app) => {
+      await ensureAdmin(app.get(Db));
+      delete process.env.ADMIN_PASSWORD;
       app.enableShutdownHooks();
       const server = app.getHttpServer();
       server.headersTimeout = 10000;
       server.requestTimeout = 15000;
       server.maxConnections = 128;
-      await app.listen(3000, process.env.API_HOST || "127.0.0.1");
+      await app.listen(
+        Number(process.env.PORT || 3000),
+        process.env.API_HOST || "127.0.0.1",
+      );
     })
     .catch(() => {
       console.error(
-        "Startup failed. Check PostgreSQL, DATABASE_URL and JWT_SECRET.",
+        "Startup failed. Check PostgreSQL, DATABASE_URL, JWT_SECRET and admin settings.",
       );
       process.exitCode = 1;
     });
 }
-

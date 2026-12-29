@@ -21,9 +21,13 @@ test-results/
 *.sqlite-*
 *.bindings.local.json
 .env.example
+!backend/.env.example
+.env.private
+.ruff_cache/
 
 docs/phase9/*.log
 
 .phase9deps/
 
 .phase10/
+.env.poseintel
